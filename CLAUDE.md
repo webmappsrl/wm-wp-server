@@ -11,7 +11,9 @@ repository **privato** `webmappsrl/wm-wp-server-ops`.
 
 - **Nessun dato del server in questo repo.** IP, percorsi di backup e quarantene, storia degli
   incidenti, versioni dei componenti vulnerabili e liste di eccezioni vanno solo nel repo privato.
-  La storia di questo repo è stata ripulita il 23/10/2026 (oc:8834): non reintrodurli.
+  La storia di questo repo è stata ripulita il 23/10/2026 (oc:8834) e riscritta il 03/12/2026
+  (nomi di persone, email degli autori, IP): non reintrodurli. Un clone precedente al 03/12 va
+  cancellato e rifatto, senza ripushare i vecchi branch.
 - **Gli script lavorano sulla produzione.** Quelli in `scripts/` parlano col server via `ssh php8`.
   Leggi uno script prima di lanciarlo; quelli che scrivono sul server (aggiornamenti di pacchetti,
   deploy del drift-check, quarantene) solo con l'ok esplicito del dev.
