@@ -572,7 +572,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send_response($status_code)
         self.end_headers()
     def log_message(self, *args): pass
-with socketserver.TCPServer(('127.0.0.1', $port), Handler) as httpd:
+with socketserver.TCPServer(('localhost', $port), Handler) as httpd:
     httpd.timeout = 10
     httpd.handle_request()
 " >/dev/null 2>&1 &
@@ -594,7 +594,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(BODY)
     def log_message(self, *args): pass
-with socketserver.TCPServer(('127.0.0.1', $port), Handler) as httpd:
+with socketserver.TCPServer(('localhost', $port), Handler) as httpd:
     httpd.timeout = 10
     httpd.handle_request()
 " >/dev/null 2>&1 &
@@ -620,7 +620,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(BODY)
     def log_message(self, *args): pass
-with socketserver.TCPServer(('127.0.0.1', $port), Handler) as httpd:
+with socketserver.TCPServer(('localhost', $port), Handler) as httpd:
     httpd.serve_forever()
 " >/dev/null 2>&1 &
     local pid=$!
@@ -649,7 +649,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send_response($status_code)
         self.end_headers()
     def log_message(self, *args): pass
-with socketserver.TCPServer(('127.0.0.1', $port), Handler) as httpd:
+with socketserver.TCPServer(('localhost', $port), Handler) as httpd:
     httpd.serve_forever()
 " >/dev/null 2>&1 &
     echo $!
@@ -665,7 +665,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send_response($status_code)
         self.end_headers()
     def log_message(self, *args): pass
-with socketserver.TCPServer(('127.0.0.1', $port), Handler) as httpd:
+with socketserver.TCPServer(('localhost', $port), Handler) as httpd:
     httpd.timeout = 10
     httpd.handle_request()
 " >/dev/null 2>&1 &
@@ -684,7 +684,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send_response(200)
         self.end_headers()
     def log_message(self, *args): pass
-with socketserver.TCPServer(('127.0.0.1', $port), Handler) as httpd:
+with socketserver.TCPServer(('localhost', $port), Handler) as httpd:
     httpd.timeout = 30
     httpd.handle_request()
 " >/dev/null 2>&1 &
@@ -695,7 +695,7 @@ with socketserver.TCPServer(('127.0.0.1', $port), Handler) as httpd:
 wait_for_mock_server() {
     local port="$1" i
     for i in $(seq 1 100); do
-        if curl -s -o /dev/null --max-time 1 "http://127.0.0.1:${port}/" 2>/dev/null; then
+        if curl -s -o /dev/null --max-time 1 "http://localhost:${port}/" 2>/dev/null; then
             return 0
         fi
         sleep 0.1
@@ -717,7 +717,7 @@ test_check_homepage_redirect_detects_ushort_company_signature() {
     port=18090
     pid=$(start_mock_html_server "$port" "$html_file")
     sleep 2
-    out=$(HOMEPAGE_SCHEME=http check_homepage_redirect "127.0.0.1:$port") || rc=$?
+    out=$(HOMEPAGE_SCHEME=http check_homepage_redirect "localhost:$port") || rc=$?
     count=$(printf '%s\n' "$out" | grep -c "IOC" || true)
     assert_eq "rileva la firma nota ushort.company (oc:8547/oc:8558)" "1" "$count"
     wait "$pid" 2>/dev/null || true
@@ -732,7 +732,7 @@ test_check_homepage_redirect_detects_maintenance_signature() {
     port=18091
     pid=$(start_mock_html_server "$port" "$html_file")
     sleep 2
-    out=$(HOMEPAGE_SCHEME=http check_homepage_redirect "127.0.0.1:$port") || rc=$?
+    out=$(HOMEPAGE_SCHEME=http check_homepage_redirect "localhost:$port") || rc=$?
     count=$(printf '%s\n' "$out" | grep -c "IOC" || true)
     assert_eq "rileva la firma nota 'Briefly unavailable for scheduled maintenance'" "1" "$count"
     wait "$pid" 2>/dev/null || true
@@ -747,7 +747,7 @@ test_check_homepage_redirect_flags_external_redirect() {
     port=18092
     pid=$(start_mock_html_server "$port" "$html_file")
     sleep 2
-    out=$(HOMEPAGE_SCHEME=http check_homepage_redirect "127.0.0.1:$port") || rc=$?
+    out=$(HOMEPAGE_SCHEME=http check_homepage_redirect "localhost:$port") || rc=$?
     count=$(printf '%s\n' "$out" | grep -c "dominio esterno" || true)
     assert_eq "rileva redirect client-side verso un dominio diverso dal proprio" "1" "$count"
     wait "$pid" 2>/dev/null || true
@@ -759,10 +759,10 @@ test_check_homepage_redirect_ignores_internal_redirect() {
     tmp=$(mktemp -d)
     html_file="$tmp/index.html"
     port=18093
-    printf '<html><script>location.href = "https://127.0.0.1:%s/some-page";</script></html>' "$port" > "$html_file"
+    printf '<html><script>location.href = "https://localhost:%s/some-page";</script></html>' "$port" > "$html_file"
     pid=$(start_mock_html_server "$port" "$html_file")
     sleep 2
-    out=$(HOMEPAGE_SCHEME=http check_homepage_redirect "127.0.0.1:$port") || rc=$?
+    out=$(HOMEPAGE_SCHEME=http check_homepage_redirect "localhost:$port") || rc=$?
     assert_eq "non segnala un redirect verso il proprio stesso dominio (navigazione interna)" "" "$out"
     wait "$pid" 2>/dev/null || true
     rm -rf "$tmp"
@@ -776,7 +776,7 @@ test_check_homepage_redirect_ignores_bare_variable_target() {
     port=18096
     pid=$(start_mock_html_server "$port" "$html_file")
     sleep 2
-    out=$(HOMEPAGE_SCHEME=http check_homepage_redirect "127.0.0.1:$port") || rc=$?
+    out=$(HOMEPAGE_SCHEME=http check_homepage_redirect "localhost:$port") || rc=$?
     assert_eq "non segnala location.href verso una variabile bare (nessuna URL letterale nel match)" "" "$out"
     wait "$pid" 2>/dev/null || true
     rm -rf "$tmp"
@@ -793,7 +793,7 @@ test_check_homepage_redirect_flags_meta_refresh_url_equals_external() {
     port=18097
     pid=$(start_mock_html_server "$port" "$html_file")
     sleep 2
-    out=$(HOMEPAGE_SCHEME=http check_homepage_redirect "127.0.0.1:$port") || rc=$?
+    out=$(HOMEPAGE_SCHEME=http check_homepage_redirect "localhost:$port") || rc=$?
     count=$(printf '%s\n' "$out" | grep -c "dominio esterno" || true)
     assert_eq "rileva meta-refresh formato standard content=\"N;url=https://…\" come redirect esterno" "1" "$count"
     wait "$pid" 2>/dev/null || true
@@ -807,10 +807,10 @@ test_check_homepage_redirect_ignores_meta_refresh_url_equals_internal() {
     tmp=$(mktemp -d)
     html_file="$tmp/index.html"
     port=18098
-    printf '<html><head><meta http-equiv="refresh" content="0; url=//127.0.0.1:%s/page"></head></html>' "$port" > "$html_file"
+    printf '<html><head><meta http-equiv="refresh" content="0; url=//localhost:%s/page"></head></html>' "$port" > "$html_file"
     pid=$(start_mock_html_server "$port" "$html_file")
     sleep 2
-    out=$(HOMEPAGE_SCHEME=http check_homepage_redirect "127.0.0.1:$port") || rc=$?
+    out=$(HOMEPAGE_SCHEME=http check_homepage_redirect "localhost:$port") || rc=$?
     assert_eq "non segnala meta-refresh url= verso il proprio stesso dominio (interno)" "" "$out"
     wait "$pid" 2>/dev/null || true
     rm -rf "$tmp"
@@ -824,7 +824,7 @@ test_check_homepage_redirect_clean_homepage_no_anomaly() {
     port=18094
     pid=$(start_mock_html_server "$port" "$html_file")
     sleep 2
-    out=$(HOMEPAGE_SCHEME=http check_homepage_redirect "127.0.0.1:$port") || rc=$?
+    out=$(HOMEPAGE_SCHEME=http check_homepage_redirect "localhost:$port") || rc=$?
     assert_eq "homepage pulita non genera output" "" "$out"
     wait "$pid" 2>/dev/null || true
     rm -rf "$tmp"
@@ -832,7 +832,7 @@ test_check_homepage_redirect_clean_homepage_no_anomaly() {
 
 test_check_homepage_redirect_unreachable_site_returns_cleanly() {
     local rc=0 out
-    out=$(check_homepage_redirect "127.0.0.1:1") || rc=$?
+    out=$(check_homepage_redirect "localhost:1") || rc=$?
     assert_eq "sito irraggiungibile: nessun errore" "0" "$rc"
     assert_eq "sito irraggiungibile: nessun output (non è un uptime monitor)" "" "$out"
 }
@@ -846,7 +846,7 @@ test_check_homepage_redirect_detects_real_attack_string() {
     port=18095
     pid=$(start_mock_html_server "$port" "$html_file")
     sleep 2
-    out=$(HOMEPAGE_SCHEME=http check_homepage_redirect "127.0.0.1:$port") || rc=$?
+    out=$(HOMEPAGE_SCHEME=http check_homepage_redirect "localhost:$port") || rc=$?
     sig_count=$(printf '%s\n' "$out" | grep -c "firma nota 'ushort.company'" || true)
     redirect_count=$(printf '%s\n' "$out" | grep -c "dominio esterno" || true)
     assert_eq "la stringa reale dell'attacco viene riconosciuta come firma nota" "1" "$sig_count"
@@ -863,7 +863,7 @@ test_check_site_reachable_reachable_site_no_anomaly() {
     port=18200
     pid=$(start_mock_html_server "$port" "$html_file")
     sleep 2
-    out=$(HOMEPAGE_SCHEME=http check_site_reachable "127.0.0.1:$port") || rc=$?
+    out=$(HOMEPAGE_SCHEME=http check_site_reachable "localhost:$port") || rc=$?
     assert_eq "sito raggiungibile: nessun errore dello script" "0" "$rc"
     assert_eq "sito raggiungibile: nessuna anomalia" "" "$out"
     wait "$pid" 2>/dev/null || true
@@ -872,7 +872,7 @@ test_check_site_reachable_reachable_site_no_anomaly() {
 
 test_check_site_reachable_connection_refused_reports_anomaly() {
     local rc=0 out count
-    out=$(SITE_REACHABLE_TIMEOUT=2 SITE_REACHABLE_RETRIES=1 SITE_REACHABLE_RETRY_DELAY=0 check_site_reachable "127.0.0.1:1") || rc=$?
+    out=$(SITE_REACHABLE_TIMEOUT=2 SITE_REACHABLE_RETRIES=1 SITE_REACHABLE_RETRY_DELAY=0 check_site_reachable "localhost:1") || rc=$?
     assert_eq "sito irraggiungibile: nessun errore dello script" "0" "$rc"
     count=$(printf '%s\n' "$out" | grep -c "non raggiungibile" || true)
     assert_eq "sito irraggiungibile dopo i retry: anomalia segnalata" "1" "$count"
@@ -883,7 +883,7 @@ test_check_site_reachable_5xx_reports_anomaly() {
     port=18201
     pid=$(start_mock_http_get_server "$port" 500)
     sleep 2
-    out=$(HOMEPAGE_SCHEME=http SITE_REACHABLE_RETRIES=0 check_site_reachable "127.0.0.1:$port") || rc=$?
+    out=$(HOMEPAGE_SCHEME=http SITE_REACHABLE_RETRIES=0 check_site_reachable "localhost:$port") || rc=$?
     count=$(printf '%s\n' "$out" | grep -c "non raggiungibile" || true)
     assert_eq "risposta 500 dal server: anomalia segnalata" "1" "$count"
     wait "$pid" 2>/dev/null || true
@@ -897,7 +897,7 @@ test_check_site_reachable_slow_response_within_timeout_no_anomaly() {
     port=18202
     pid=$(start_mock_slow_http_server "$port" 3)
     sleep 2
-    out=$(HOMEPAGE_SCHEME=http SITE_REACHABLE_TIMEOUT=8 SITE_REACHABLE_RETRIES=0 check_site_reachable "127.0.0.1:$port") || rc=$?
+    out=$(HOMEPAGE_SCHEME=http SITE_REACHABLE_TIMEOUT=8 SITE_REACHABLE_RETRIES=0 check_site_reachable "localhost:$port") || rc=$?
     assert_eq "risposta lenta (3s) ma entro il timeout esteso (8s): nessuna anomalia" "" "$out"
     wait "$pid" 2>/dev/null || true
 }
@@ -906,7 +906,7 @@ test_send_slack_alert_returns_success_on_http_200() {
     local port=18080 pid rc=0
     pid=$(start_mock_http_server "$port" 200)
     sleep 2
-    send_slack_alert "messaggio di test" "http://127.0.0.1:$port/webhook" || rc=$?
+    send_slack_alert "messaggio di test" "http://localhost:$port/webhook" || rc=$?
     assert_eq "successo quando il webhook risponde 200" "0" "$rc"
     wait "$pid" 2>/dev/null || true
 }
@@ -915,7 +915,7 @@ test_send_slack_alert_returns_failure_on_http_500() {
     local port=18081 pid rc=0
     pid=$(start_mock_http_server "$port" 500)
     sleep 2
-    send_slack_alert "messaggio di test" "http://127.0.0.1:$port/webhook" || rc=$?
+    send_slack_alert "messaggio di test" "http://localhost:$port/webhook" || rc=$?
     assert_eq "fallimento quando il webhook risponde 500" "1" "$rc"
     wait "$pid" 2>/dev/null || true
 }
@@ -924,7 +924,7 @@ test_send_slack_alert_returns_failure_on_http_404() {
     local port=18082 pid rc=0
     pid=$(start_mock_http_server "$port" 404)
     sleep 2
-    send_slack_alert "messaggio di test" "http://127.0.0.1:$port/webhook" || rc=$?
+    send_slack_alert "messaggio di test" "http://localhost:$port/webhook" || rc=$?
     assert_eq "fallimento quando il canale/webhook non è più valido (404)" "1" "$rc"
     wait "$pid" 2>/dev/null || true
 }
@@ -1137,7 +1137,7 @@ test_run_check_empty_output_with_zero_return() {
 
 test_main_homepage_redirect_message_format() {
     # Verifica end-to-end (con invio Slack reale verso il mock) del formato messaggio
-    # richiesto da Giuseppe Bonfanti il 25/09/2026: "[sito] cosa è successo", niente
+    # richiesto in scrum il 25/09/2026: "[sito] cosa è successo", niente
     # "anomalie rilevate" né path del log.
     local tmp site_port slack_port pid pid2
     tmp=$(mktemp -d)
@@ -1148,7 +1148,7 @@ test_main_homepage_redirect_message_format() {
     mkdir -p "$sites_dir" "$tmp/www/sito"
     cat > "$sites_dir/sito.conf" <<EOF
 <VirtualHost *:80>
-    ServerName 127.0.0.1:$site_port
+    ServerName localhost:$site_port
     DocumentRoot $tmp/www/sito
 </VirtualHost>
 EOF
@@ -1163,7 +1163,7 @@ EOF
     local requests_file="$tmp/slack-requests.log"
     pid=$(start_mock_http_recording_server "$slack_port" 200 "$requests_file")
     wait_for_mock_server "$slack_port" || true
-    printf 'http://127.0.0.1:%s/webhook\n' "$slack_port" > "$tmp/slack-webhook"
+    printf 'http://localhost:%s/webhook\n' "$slack_port" > "$tmp/slack-webhook"
 
     local APACHE_SITES_ENABLED_DIR="$sites_dir"
     local NO_PHP_CONF="$tmp/no-php-in-writable.conf"
@@ -1187,7 +1187,7 @@ EOF
 
     local body count
     body=$(cat "$requests_file")
-    count=$(printf '%s' "$body" | grep -cF '[127.0.0.1:'"$site_port"'] suspicious redirect detected on homepage.' || true)
+    count=$(printf '%s' "$body" | grep -cF '[localhost:'"$site_port"'] suspicious redirect detected on homepage.' || true)
     assert_eq "il messaggio homepage-redirect è 'sito + cosa è successo'" "1" "$count"
     assert_eq "il messaggio non contiene 'anomalie rilevate'" "" \
         "$(printf '%s' "$body" | grep -o 'anomalie rilevate' || true)"
@@ -1213,10 +1213,10 @@ test_main_site_recovers_before_confirmation_never_alerts() {
     mkdir -p "$sites_dir" "$tmp/www/sito"
     # ServerName non deve essere un dominio reale: il nostro parser (grep -oP) accetta
     # qualunque stringa senza spazi, e qui ci serve un target che possiamo controllare noi
-    # (127.0.0.1:PORTA) per simulare "giù poi di nuovo su" in modo deterministico.
+    # (localhost:PORTA) per simulare "giù poi di nuovo su" in modo deterministico.
     cat > "$sites_dir/sito.conf" <<EOF
 <VirtualHost *:80>
-    ServerName 127.0.0.1:$site_port
+    ServerName localhost:$site_port
     DocumentRoot $tmp/www/sito
 </VirtualHost>
 EOF
@@ -1229,7 +1229,7 @@ EOF
     local requests_file="$tmp/slack-requests.log"
     pid=$(start_mock_http_recording_server "$slack_port" 200 "$requests_file")
     wait_for_mock_server "$slack_port" || true
-    printf 'http://127.0.0.1:%s/webhook\n' "$slack_port" > "$tmp/slack-webhook"
+    printf 'http://localhost:%s/webhook\n' "$slack_port" > "$tmp/slack-webhook"
 
     local APACHE_SITES_ENABLED_DIR="$sites_dir"
     local NO_PHP_CONF="$tmp/no-php-in-writable.conf"
@@ -1298,7 +1298,7 @@ test_main_end_to_end_zero_sites_notifies_slack() {
     local ready=0
     wait_for_mock_server "$port" || ready=$?
     assert_eq "il mock Slack è in ascolto prima di lanciare main()" "0" "$ready"
-    printf 'http://127.0.0.1:%s/webhook\n' "$port" > "$tmp/slack-webhook"
+    printf 'http://localhost:%s/webhook\n' "$port" > "$tmp/slack-webhook"
 
     local APACHE_SITES_ENABLED_DIR="$tmp/sites-enabled"
     local NO_PHP_CONF="$tmp/no-php-in-writable.conf"
@@ -1321,7 +1321,7 @@ test_main_end_to_end_zero_sites_notifies_slack() {
     count=$(grep -c . "$requests_file" || true)
     assert_eq "0 siti trovati invia un alert Slack reale (enumerazione-siti è Slack-eligible)" "1" "$count"
 
-    # Formato messaggio (fix 25/09/2026, richiesta Giuseppe Bonfanti): niente "anomalie
+    # Formato messaggio (fix 25/09/2026, richiesta in scrum): niente "anomalie
     # rilevate" né path del log.
     local body
     body=$(cat "$requests_file")
@@ -1405,7 +1405,7 @@ EOF
     wait_for_mock_server "$port" || ready=$?
     assert_eq "il mock Slack è in ascolto prima di lanciare main()" "0" "$ready"
 
-    printf 'http://127.0.0.1:%s/webhook\n' "$port" > "$tmp/slack-webhook"
+    printf 'http://localhost:%s/webhook\n' "$port" > "$tmp/slack-webhook"
 
     # Tutta la configurazione dello script è in variabili globali: dichiararle `local` qui
     # le rende visibili a main() (scoping dinamico di bash) e le ripristina all'uscita dal
@@ -1502,7 +1502,7 @@ EOF
     count=$(grep -c . "$requests_file" || true)
     assert_eq "seconda run: 2 notifiche Slack (site-down confermato per entrambi i domini)" "2" "$count"
 
-    # Formato messaggio (fix 25/09/2026, richiesta Giuseppe Bonfanti): "[sito] site-down",
+    # Formato messaggio (fix 25/09/2026, richiesta in scrum): "[sito] site-down",
     # niente "anomalie rilevate" né path del log.
     local body
     body=$(cat "$requests_file")

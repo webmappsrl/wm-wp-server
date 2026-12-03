@@ -61,7 +61,7 @@ test_smoke_admin_needs_adminmenu() {
 
 test_smoke_local_routes_every_host() {
     # Un redirect verso un altro host (www., dominio diverso) non deve finire in produzione
-    assert_eq "--local devia tutti gli host" "-k --connect-to ::127.0.0.1:8443" "$(smoke_local_curl_opts)"
+    assert_eq "--local devia tutti gli host" "-k --connect-to ::localhost:8443" "$(smoke_local_curl_opts)"
 }
 
 test_smoke_checkout_needs_form() {

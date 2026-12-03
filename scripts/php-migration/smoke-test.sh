@@ -44,7 +44,7 @@ smoke_check_response() {
 
 # Il container di test pubblica HTTPS su 8443 (sul Mac la 443 può essere occupata):
 # --connect-to manda lì le richieste lasciando invariato l'URL https://<sito>/.
-SMOKE_LOCAL_TARGET="${SMOKE_LOCAL_TARGET:-127.0.0.1:8443}"
+SMOKE_LOCAL_TARGET="${SMOKE_LOCAL_TARGET:-localhost:8443}"
 SMOKE_RETRY_DELAY="${SMOKE_RETRY_DELAY:-5}"
 SMOKE_CONNECT_TIMEOUT="${SMOKE_CONNECT_TIMEOUT:-15}"
 

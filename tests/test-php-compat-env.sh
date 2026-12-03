@@ -35,7 +35,7 @@ test_env_php_version() {
 
 test_env_sapi_mod_php() {
     assert_eq "SAPI via HTTPS" apache2handler \
-        "$(curl -sk --connect-to test.local:443:127.0.0.1:8443 https://test.local/sapi.php)"
+        "$(curl -sk --connect-to test.local:443:localhost:8443 https://test.local/sapi.php)"
 }
 
 test_env_extensions() {

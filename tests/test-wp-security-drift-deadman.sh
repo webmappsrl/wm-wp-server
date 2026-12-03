@@ -50,7 +50,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send_response($status_code)
         self.end_headers()
     def log_message(self, *args): pass
-with socketserver.TCPServer(('127.0.0.1', $port), Handler) as httpd:
+with socketserver.TCPServer(('localhost', $port), Handler) as httpd:
     httpd.timeout = 10
     httpd.handle_request()
 " >/dev/null 2>&1 &
@@ -65,7 +65,7 @@ test_main_notifies_once_then_suppresses_while_stale() {
     port=18300
     pid=$(start_mock_http_server "$port" 200)
     sleep 2
-    printf 'http://127.0.0.1:%s/webhook\n' "$port" > "$tmp/webhook"
+    printf 'http://localhost:%s/webhook\n' "$port" > "$tmp/webhook"
 
     local HEARTBEAT_FILE="$tmp/heartbeat"
     local MAX_AGE_SECONDS=5400
@@ -117,7 +117,7 @@ test_main_logs_on_slack_send_failure() {
     port=18301
     pid=$(start_mock_http_server "$port" 500)
     sleep 2
-    printf 'http://127.0.0.1:%s/webhook\n' "$port" > "$tmp/webhook"
+    printf 'http://localhost:%s/webhook\n' "$port" > "$tmp/webhook"
 
     local HEARTBEAT_FILE="$tmp/heartbeat"
     local MAX_AGE_SECONDS=5400
