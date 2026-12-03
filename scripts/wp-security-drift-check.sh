@@ -513,8 +513,8 @@ main() {
         if should_notify "$anomaly_id" "$STATE_FILE" "$anomaly_count"; then
             log "$log_line"
 
-            # Slack riservato ai soli problemi "grossi" (decisione esplicita in scrum,
-            # 24/09/2026): redirect verso un dominio esterno, sito
+            # Slack riservato ai soli problemi "grossi" (decisione esplicita
+            # in scrum, 24/09/2026): redirect verso un dominio esterno, sito
             # irraggiungibile, o enumerazione dei siti rotta (0 siti trovati — è la
             # mitigazione stessa del rischio "falso senso di sicurezza da un'enumerazione
             # rotta" dichiarata in overview.md, quindi deve arrivare davvero al team, non
