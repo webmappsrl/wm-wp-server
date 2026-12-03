@@ -23,6 +23,11 @@ repository **privato** `webmappsrl/wm-wp-server-ops`.
 ## Regole del repo
 
 - Documentazione in italiano.
+- **Nessun dato personale, di nessun tipo**, nemmeno nei commenti e nei test: niente nomi di
+  persone (si scrive «richiesta in scrum»), email, nomi utente, numeri IP (si usa `localhost`).
+  Uniche eccezioni, perché servono al funzionamento: il binding della porta Docker al solo loopback
+  in `docker/php-compat/compose.yml` e l'indirizzo finto `@example.invalid` dell'utente di prova
+  creato nel container. Prima di ogni commit: `git grep` di email, IP e nomi.
 - I test sono script bash in `tests/`, stile `assert_eq`, exit 1 se fallisce.
 - Overview, piano e note di ogni lavoro vanno nel repo privato, in `docs/features/<ID>-<slug>/`.
 

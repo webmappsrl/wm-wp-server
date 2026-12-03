@@ -36,7 +36,7 @@ services:
       - db:/var/lib/mysql
     networks: [isolated]
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-poc8834"]
+      test: ["CMD", "mysqladmin", "ping", "--protocol=tcp", "-h", "localhost", "-uroot", "-poc8834"]
       interval: 2s
       retries: 60
 
