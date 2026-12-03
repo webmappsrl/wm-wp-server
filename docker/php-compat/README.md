@@ -13,7 +13,7 @@ internet.
   HTTPS, con la docroot montata **allo stesso percorso di produzione**: `.htaccess` e `.user.ini`
   dei siti usano percorsi assoluti (WAF di Wordfence).
 - `db`: `mysql:8.0`, come il server (MySQL 8.0.46).
-- `edge`: inoltro TCP che pubblica `127.0.0.1:8443` sul Mac. `web` e `db` stanno solo sulla rete
+- `edge`: inoltro TCP che pubblica `localhost:8443` sul Mac (solo loopback). `web` e `db` stanno solo sulla rete
   `isolated` (`internal: true`), quindi non escono su internet; `edge` è l'unico con un'uscita e
   non esegue codice dei siti.
 - `mu-plugins/oc8834-no-outbound.php`: seconda barriera, blocca `wp_mail` e le richieste HTTP
