@@ -107,8 +107,8 @@ test_smoke_reports_connection_failure() {
     local conf out
     conf=$(mktemp)
     echo "sito-finto.it /" > "$conf"
-    # 192.0.2.1 (TEST-NET-1) non risponde: curl fallisce senza codice HTTP
-    out=$(SMOKE_URLS_CONF="$conf" SMOKE_LOCAL_TARGET=192.0.2.1:8443 SMOKE_RETRY_DELAY=0 SMOKE_CONNECT_TIMEOUT=1 \
+    # localhost:1 (porta chiusa) non risponde: curl fallisce senza codice HTTP
+    out=$(SMOKE_URLS_CONF="$conf" SMOKE_LOCAL_TARGET=localhost:1 SMOKE_RETRY_DELAY=0 SMOKE_CONNECT_TIMEOUT=1 \
         smoke_test_site sito-finto.it --local || true)
     assert_eq "connessione fallita: codice 000 una volta sola" "KO 000 /" "$(cut -d' ' -f1-3 <<< "$out")"
     assert_eq "connessione fallita: motivo curl riportato" 1 "$(grep -c 'curl:' <<< "$out")"

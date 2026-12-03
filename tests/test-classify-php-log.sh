@@ -83,9 +83,9 @@ test_classify_apache_error_log_format() {
     local f
     f=$(mktemp)
     cat > "$f" <<'EOF'
-[Wed Oct 22 10:00:00.123456 2026] [php:error] [pid 1234] [client 1.2.3.4:5678] PHP Fatal error:  Uncaught Error: Call to undefined function mysql_connect() in /var/www/a.php:3
-[Wed Oct 22 10:00:01.123456 2026] [php:warn] [pid 1234] [client 1.2.3.4:5678] PHP Warning:  Undefined array key "x" in /var/www/b.php on line 1, referer: https://example.org/
-[Wed Oct 22 10:00:02.123456 2026] [php:notice] [pid 1234] [client 1.2.3.4:5678] PHP Notice:  Function _load_textdomain_just_in_time was called incorrectly in /var/www/c.php on line 6
+[Wed Oct 22 10:00:00.123456 2026] [php:error] [pid 1234] [client localhost:5678] PHP Fatal error:  Uncaught Error: Call to undefined function mysql_connect() in /var/www/a.php:3
+[Wed Oct 22 10:00:01.123456 2026] [php:warn] [pid 1234] [client localhost:5678] PHP Warning:  Undefined array key "x" in /var/www/b.php on line 1, referer: https://example.org/
+[Wed Oct 22 10:00:02.123456 2026] [php:notice] [pid 1234] [client localhost:5678] PHP Notice:  Function _load_textdomain_just_in_time was called incorrectly in /var/www/c.php on line 6
 EOF
     assert_eq "formato error.log di Apache" "fatal=1 warning=1 deprecated=0 notice=1" "$(counts "$f")"
     rm -f "$f"
